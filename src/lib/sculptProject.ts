@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { z } from "zod";
 import { encodeGeometry, decodeGeometry } from "./meshTransfer";
-import { BONES, HUMAN } from "./autoRig";
+import { BONES, HUMAN, type PoseKey } from "./autoRig";
 
 const rotation = z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]);
 const schema = z.object({
@@ -15,13 +15,22 @@ const schema = z.object({
   keys: z.array(z.object({ t: z.number().finite().nonnegative(), rot: z.array(rotation) })),
 });
 
-export type SculptProject = z.infer<typeof schema>;
+export interface SculptProject {
+  version: 2;
+  base: "sphere" | "head" | "box" | "cylinder" | "body";
+  color: string;
+  geometry: { pos: string; index: string | null };
+  skeleton: "chain" | "human";
+  animation: "none" | "pose" | "custom" | "walk" | "wave" | "dance" | "nod" | "sway" | "bounce";
+  rotations: [number, number, number][];
+  keys: PoseKey[];
+}
 
 export const serializeSculptProject = (geometry: THREE.BufferGeometry, project: Omit<SculptProject, "version" | "geometry">) =>
   JSON.stringify({ ...project, version: 2, geometry: encodeGeometry(geometry) });
 
 export const parseSculptProject = (raw: string): { project: SculptProject; geometry: THREE.BufferGeometry } => {
-  const project = schema.parse(JSON.parse(raw));
+  const project = schema.parse(JSON.parse(raw)) as SculptProject;
   const count = project.skeleton === "human" ? HUMAN.length : BONES;
   if (project.rotations.length !== count || project.keys.some((key) => key.rot.length !== count))
     throw new Error("Pose does not match the skeleton");
