@@ -6,9 +6,10 @@ import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { mergeVertices, mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { Hand, Download, Save, FolderOpen, RotateCcw, Undo2, Send } from "lucide-react";
+import { Hand, Download, Save, FolderOpen, RotateCcw, Undo2, Send, Gamepad2 } from "lucide-react";
 import { toast } from "sonner";
 import { sendSculpt } from "@/lib/meshTransfer";
+import { buildGameHTML } from "@/lib/gameExport";
 import { serializeSculptProject, parseSculptProject, type SculptProject } from "@/lib/sculptProject";
 import { buildRig, makeClip, clipFromKeys, BONES, HUMAN, buildHumanRig, makeHumanClip, type HumanAnim, type RigAnim, type PoseKey } from "@/lib/autoRig";
 
@@ -230,6 +231,18 @@ const SculptStudio = () => {
       a.download = "sculpt.glb"; a.click(); toast.success("Exported sculpt.glb");
     }, () => toast.error("Export failed"), { binary: true, animations: rig && rig.clip.tracks.length ? [rig.clip] : [] });
   };
+  const playGame = () => {
+    const m = meshRef.current; if (!m) return;
+    const mesh = buildHumanRig(m.geometry, (m.material as THREE.Material).clone());
+    const player = new THREE.Group(); player.name = "player"; player.add(mesh);
+    const box = new THREE.Box3().setFromObject(mesh); mesh.position.y = -box.min.y;
+    new GLTFExporter().parse(player, (res) => {
+      const url = URL.createObjectURL(new Blob([buildGameHTML(res as ArrayBuffer)], { type: "text/html" }));
+      const a = document.createElement("a"); a.href = url; a.download = "my-character-game.html"; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success("Game downloaded — open it and walk with WASD");
+    }, () => toast.error("Game export failed"), { binary: true, animations: [makeHumanClip("walk")] });
+  };
   const sendTo3D = () => {
     const m = meshRef.current; if (!m) return;
     try { sendSculpt(m, color, `sculpt_${base}`); toast.success("Sent! Open the 3D Editor → model → Import sculpt"); }
@@ -308,7 +321,8 @@ const SculptStudio = () => {
         <Button size="sm" variant="outline" className="h-7 text-[10px]" onClick={backup}><Download className="w-3 h-3 mr-1" />Project backup</Button>
         <Button size="sm" variant="outline" className="h-7 text-[10px]" onClick={() => projectInputRef.current?.click()}><FolderOpen className="w-3 h-3 mr-1" />Open backup</Button>
       </div>
-      <div className="px-3 pt-2"><Button size="sm" className="w-full h-7 text-[10px]" onClick={sendTo3D}><Send className="w-3 h-3 mr-1" />Send to 3D Editor</Button></div>
+      <div className="px-3 pt-2"><Button size="sm" className="w-full h-7 text-[10px]" onClick={sendTo3D}><Send className="w-3 h-3 mr-1" />Send to 3D Editor</Button>
+        <Button size="sm" variant="outline" className="w-full h-7 text-[10px] mt-1" onClick={playGame}><Gamepad2 className="w-3 h-3 mr-1" />Make a walking game</Button></div>
       <div className="px-3 py-1 text-[10px] text-muted-foreground border-b border-border">Left-drag on the clay to sculpt · right-drag to turn · scroll to zoom</div>
       <div className="p-3 space-y-3 overflow-auto">
         <div>
