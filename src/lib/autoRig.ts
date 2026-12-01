@@ -31,7 +31,7 @@ export const buildRig = (geo: THREE.BufferGeometry, mat: THREE.Material) => {
     if (i) bones[i - 1].add(b); bones.push(b);
   }
   const mesh = new THREE.SkinnedMesh(g, mat); mesh.name = "rigged_sculpt";
-  mesh.add(bones[0]); mesh.bind(new THREE.Skeleton(bones));
+  mesh.add(bones[0]); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
   return mesh;
 };
 
@@ -114,7 +114,7 @@ export const buildHumanRig = (geo: THREE.BufferGeometry, mat: THREE.Material) =>
   });
   HUMAN.forEach(([, p], i) => { if (p >= 0) bones[p].add(bones[i]); });
   const mesh = new THREE.SkinnedMesh(g, mat); mesh.name = "rigged_character";
-  mesh.add(bones[0]); mesh.bind(new THREE.Skeleton(bones));
+  mesh.add(bones[0]); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
   return mesh;
 };
 

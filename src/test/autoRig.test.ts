@@ -37,3 +37,14 @@ describe("human skeleton", () => {
     expect(clip?.tracks[11].name).toBe("bone11.quaternion");
   });
 });
+describe("rigged characters stay in place", () => {
+  it("an unposed human rig keeps every point where it was sculpted", () => {
+    const geo = new THREE.BoxGeometry(1, 2, 1, 2, 4, 2);
+    const rig = buildHumanRig(geo, new THREE.MeshStandardMaterial());
+    const v = new THREE.Vector3();
+    for (let i = 0; i < geo.attributes.position.count; i += 7) {
+      v.fromBufferAttribute(geo.attributes.position, i); rig.applyBoneTransform(i, v.copy(v));
+      expect(v.distanceTo(new THREE.Vector3().fromBufferAttribute(geo.attributes.position, i))).toBeLessThan(1e-5);
+    }
+  });
+});
