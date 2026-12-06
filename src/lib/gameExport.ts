@@ -1,14 +1,16 @@
 // Builds a single-file playable game from a GLB. An object named "player" is driven by WASD;
 // if the GLB has a "walk" animation it plays while the player moves.
+import runtime from "./gameRuntime.generated.js?raw";
+
 export const buildGameHTML = (glb: ArrayBuffer) => {
   const bytes = new Uint8Array(glb);
   let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   const b64 = btoa(bin);
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>My CodeForge Game</title>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#0a0e1a;font-family:system-ui}#hud{position:fixed;top:12px;left:12px;color:#e2e8f0;font-size:13px;background:#0008;padding:8px 12px;border-radius:8px}</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head>
-<body><div id="hud">WASD / arrows move · Shift run · Space jump</div><script type="module">
-import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+</head>
+<body><div id="hud">WASD / arrows move · Shift run · Space jump</div><script>${runtime.replace(/<\/script/gi, "<\\/script")}</script><script>
+const { THREE, GLTFLoader } = CodeForgeGameRuntime;
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0a0e1a); scene.fog=new THREE.Fog(0x0a0e1a,25,90);
 const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,300);
 const r=new THREE.WebGLRenderer({antialias:true}); r.setPixelRatio(Math.min(2,devicePixelRatio)); r.setSize(innerWidth,innerHeight); document.body.appendChild(r.domElement);

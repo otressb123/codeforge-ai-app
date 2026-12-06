@@ -1,6 +1,5 @@
-# Current milestone: playable character games
+# Current milestone: offline game downloads
 
-- [x] Add a walking-game download from sculpted characters.
-- [x] Share game playback generation with scene exports.
-- [x] Verify export, walking animation, movement, and download playback in the browser; 16 character tests pass.
-- [x] Request review (implementation delta unavailable to reviewer); verify playback directly and save the milestone.
+- [x] Embed the graphics engine in sculpt and scene game downloads.
+- [x] Test a downloaded character game with internet disabled: walking animation and movement advance with zero HTTP requests.
+- [x] Review and save the milestone; review clean and 16 tests pass.
