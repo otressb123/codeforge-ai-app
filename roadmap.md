@@ -1,5 +1,6 @@
-# Current milestone: offline character projects
+# Current milestone: playable character games
 
-- [x] Preserve sculpt geometry, skeleton, poses, and active animation on save/open.
-- [x] Add downloadable character project backups and restore.
-- [x] Verify save/open, backup download, and tests.
+- [x] Add a walking-game download from sculpted characters.
+- [x] Share game playback generation with scene exports.
+- [x] Verify export, walking animation, movement, and download playback in the browser; 16 character tests pass.
+- [x] Request review (implementation delta unavailable to reviewer); verify playback directly and save the milestone.
