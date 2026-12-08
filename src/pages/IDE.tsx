@@ -36,6 +36,7 @@ import CommandPalette from "@/components/CommandPalette";
 import StatusBar from "@/components/StatusBar";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { toast } from "sonner";
+import { findNode } from "@/lib/vfs";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 
 type SidebarTab = "files" | "search" | "ai" | "components" | "pages" | "assets" | "extensions" | "git" | "terminal" | "settings" | "history" | "memory" | "collab" | "editor3d" | "imagestudio" | "templates" | "python" | "anime2d" | "sculpt";
@@ -103,6 +104,7 @@ const IDE = () => {
   const [files, setFiles] = useState<FileNode[]>(persisted?.files ?? initialFiles);
   const [openFiles, setOpenFiles] = useState<OpenFile[]>(persisted?.openFiles ?? []);
   const [activeFile, setActiveFile] = useState<string | null>(persisted?.activeFile ?? null);
+  const [revealPosition, setRevealPosition] = useState<{ path: string; line: number; column: number; nonce: number } | null>(null);
   const [selectedPath, setSelectedPath] = useState<string | null>(persisted?.selectedPath ?? null);
   const [projectName, setProjectName] = useState(persisted?.projectName ?? "my-awesome-app");
   const [isNewProjectOpen, setIsNewProjectOpen] = useState(false);
@@ -205,6 +207,14 @@ const IDE = () => {
     setOpenFiles((prev) => [...prev, { path, name: file.name, content, isModified: false }]);
     setActiveFile(path);
   }, [openFiles]);
+
+  const handleSearchResult = useCallback((path: string, line: number, column: number) => {
+    const node = findNode(files, path);
+    if (!node || node.type !== "file") return;
+    handleFileSelect(node, path);
+    setRevealPosition({ path, line, column, nonce: Date.now() });
+  }, [files, handleFileSelect]);
+
 
   const handleTabClose = useCallback((path: string) => {
     setOpenFiles((prev) => prev.filter((f) => f.path !== path));
@@ -362,6 +372,10 @@ const IDE = () => {
     setPreviewKey((k) => k + 1);
     return nextRef;
   }, [files]);
+
+  const handleTerminalFiles = useCallback((mutator: (f: FileNode[]) => FileNode[]) => {
+    handleAgentApply(mutator);
+  }, [handleAgentApply]);
 
   // Pop the most recent snapshot and restore the project tree to it
   const handleRevertLastSnapshot = useCallback((): boolean => {
@@ -606,7 +620,7 @@ const IDE = () => {
           />
         );
       case "search":
-        return <SearchPanel />;
+        return <SearchPanel files={files} onResultClick={handleSearchResult} />;
       case "ai":
         return <AIChatPanel ref={aiChatRef} onCodeGenerated={handleAICodeGenerated} onFilesGenerated={handleFilesGenerated} previewHtml={getPreviewHtml()} onCaptureScreenshot={handleCaptureScreenshot} projectFiles={files} onAgentApply={handleAgentApply} onRevertLastSnapshot={handleRevertLastSnapshot} />;
       case "components":
@@ -663,7 +677,7 @@ const IDE = () => {
           />
         );
       case "terminal":
-        return <TerminalPanel />;
+        return <TerminalPanel files={files} onFilesChange={handleTerminalFiles} />;
       case "history":
         return <HistoryPanel onRestore={(restored) => { pushSnapshot("Pre-restore", files); setFiles(restored); setPreviewKey(p => p + 1); }} />;
       case "memory":
@@ -806,6 +820,7 @@ const IDE = () => {
                           showMinimap={showMinimap}
                           wordWrap={wordWrap}
                           lineNumbers={lineNumbers}
+                          revealPosition={revealPosition?.path === activeFile ? revealPosition : null}
                         />
                       </div>
                     </div>
@@ -829,7 +844,7 @@ const IDE = () => {
 
               {/* Terminal */}
               <ResizablePanel defaultSize={30} minSize={10}>
-                <TerminalPanel />
+                <TerminalPanel files={files} onFilesChange={handleTerminalFiles} />
               </ResizablePanel>
             </ResizablePanelGroup>
           </ResizablePanel>

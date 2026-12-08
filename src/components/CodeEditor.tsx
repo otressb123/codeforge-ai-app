@@ -18,6 +18,7 @@ interface CodeEditorProps {
   showMinimap?: boolean;
   wordWrap?: boolean;
   lineNumbers?: boolean;
+  revealPosition?: { line: number; column: number; nonce: number } | null;
 }
 
 interface DiagnosticCounts {
@@ -43,7 +44,7 @@ const getLanguage = (filename: string): string => {
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
 
-const CodeEditor = ({ content, language, onChange, onInlineEdit, projectFiles, autocompleteEnabled = true, onAutocompleteToggle, editorTheme = DEFAULT_THEME_ID, onThemeChange, showMinimap = true, wordWrap = true, lineNumbers = true }: CodeEditorProps) => {
+const CodeEditor = ({ content, language, onChange, onInlineEdit, projectFiles, autocompleteEnabled = true, onAutocompleteToggle, editorTheme = DEFAULT_THEME_ID, onThemeChange, showMinimap = true, wordWrap = true, lineNumbers = true, revealPosition = null }: CodeEditorProps) => {
   const [diagnostics, setDiagnostics] = useState<DiagnosticCounts>({ errors: 0, warnings: 0, info: 0 });
   const [autoFixedIcons, setAutoFixedIcons] = useState<string[]>([]);
   const [autoFixedFramer, setAutoFixedFramer] = useState<string[]>([]);
@@ -457,8 +458,21 @@ const CodeEditor = ({ content, language, onChange, onInlineEdit, projectFiles, a
     monaco.languages.typescript.javascriptDefaults.addExtraLib(reactTypes, 'react.d.ts');
   };
 
+  const revealRef = useRef(revealPosition);
+  revealRef.current = revealPosition;
+  const applyReveal = useCallback(() => {
+    const ed = editorRef.current; const pos = revealRef.current;
+    if (!ed || !pos) return;
+    ed.revealLineInCenter(pos.line);
+    ed.setPosition({ lineNumber: pos.line, column: pos.column });
+    ed.setSelection({ startLineNumber: pos.line, startColumn: pos.column, endLineNumber: pos.line, endColumn: pos.column });
+    ed.focus();
+  }, []);
+  useEffect(() => { const t = setTimeout(applyReveal, 30); return () => clearTimeout(t); }, [revealPosition?.nonce, content === undefined, applyReveal]);
+
   const handleEditorMount: OnMount = useCallback((editor, monaco) => {
     editorRef.current = editor;
+    setTimeout(applyReveal, 30);
     monacoRef.current = monaco;
 
     // ── Register Cmd+K for inline edit ──
