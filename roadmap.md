@@ -1,5 +1,6 @@
-# Current milestone: offline game downloads
+# Current milestone: real GitHub source control
 
-- [x] Embed the graphics engine in sculpt and scene game downloads.
-- [x] Test a downloaded character game with internet disabled: walking animation and movement advance with zero HTTP requests.
-- [x] Review and save the milestone; review clean and 16 tests pass.
+- [ ] Configure per-user GitHub access (requires an OAuth client from the workspace owner).
+- [ ] Replace simulated GitHub dialog and sidebar operations with safe, truthful states.
+- [ ] Implement real repository comparison and guarded sync after connection setup.
+- [ ] Test, review, and save this milestone.
