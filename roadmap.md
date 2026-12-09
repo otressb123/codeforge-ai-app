@@ -6,4 +6,4 @@
 - [ ] Configure per-user GitHub access — blocked: connection setup was skipped; workspace owner must configure and link a GitHub OAuth client.
 - [ ] Implement authenticated per-user repository comparison and guarded sync — blocked by connection setup above.
 - [x] Save the verified milestone.
-- [ ] Finish independent review — waiting for the running review task.
+- [x] Independent review completed with no findings.
