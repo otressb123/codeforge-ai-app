@@ -112,7 +112,7 @@ const IDE = () => {
   const [isGitLabOpen, setIsGitLabOpen] = useState(false);
   const [isExportImportOpen, setIsExportImportOpen] = useState(false);
   const [isProductionExportOpen, setIsProductionExportOpen] = useState(false);
-  const [isGitHubConnected, setIsGitHubConnected] = useState(false);
+  const isGitHubConnected = false;
   const [previewKey, setPreviewKey] = useState(0);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [autocompleteEnabled, setAutocompleteEnabled] = useState(true);
@@ -407,19 +407,6 @@ const IDE = () => {
     toast.success("Project imported successfully!");
   };
 
-  const handleGitHubConnect = () => {
-    setIsGitHubConnected(true);
-    toast.success("Connected to GitHub!");
-  };
-
-  const handleGitHubPush = (message: string) => {
-    toast.success(`Pushed changes: ${message}`);
-  };
-
-  const handleGitHubPull = () => {
-    toast.success("Pulled latest changes!");
-  };
-
   const handleNewProject = (name: string, newFiles: FileNode[]) => {
     setProjectName(name);
     setFiles(newFiles);
@@ -645,7 +632,7 @@ const IDE = () => {
       case "assets":
         return <AssetManager onInsertCode={handleAICodeGenerated} />;
       case "git":
-        return <GitPanel />;
+        return <GitPanel files={files} onOpenGitHub={() => setIsGitHubOpen(true)} onFileSelect={(path) => handleSearchResult(path, 1, 1)} />;
       case "extensions":
         return (
           <ExtensionsPanel
@@ -747,9 +734,6 @@ const IDE = () => {
         open={isGitHubOpen}
         onOpenChange={setIsGitHubOpen}
         projectName={projectName}
-        onConnect={handleGitHubConnect}
-        onPush={handleGitHubPush}
-        onPull={handleGitHubPull}
       />
 
       <GitLabDialog
